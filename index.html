@@ -1,0 +1,895 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Planner & Budget Manager | Lifestyle Planner and Budget management</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ================================
+         LOGIN AND REGISTRATION
+    ================================= -->
+
+    <section class="auth-container" id="auth-container">
+
+        <div class="auth-card">
+
+            <div class="auth-brand">
+                <div class="brand-icon">PB</div>
+                <h2>Planner & Budget Manager</h2>
+                <p>Your personal space to organize life.</p>
+            </div>
+
+            <!-- LOGIN FORM -->
+
+            <form id="login-form">
+
+                <h2>Welcome back</h2>
+
+                <p class="auth-description">
+                    Login to continue to your account.
+                </p>
+
+                <div class="form-group">
+                    <label for="login-email">Email address</label>
+
+                    <input
+                        type="email"
+                        id="login-email"
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+
+                    <input
+                        type="password"
+                        id="login-password"
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+
+                <p class="form-message" id="login-message"></p>
+
+                <button type="submit" class="auth-button">
+                    Login
+                </button>
+
+                <p class="auth-switch">
+                    Don't have an account?
+
+                    <button type="button" id="show-register">
+                        Register
+                    </button>
+                </p>
+
+            </form>
+
+            <!-- REGISTRATION FORM -->
+
+            <form id="register-form" class="hidden">
+
+                <h2>Create an account</h2>
+
+                <p class="auth-description">
+                    Start organizing your daily life.
+                </p>
+
+                <div class="form-group">
+                    <label for="register-name">Full name</label>
+
+                    <input
+                        type="text"
+                        id="register-name"
+                        placeholder="Enter your name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="register-email">Email address</label>
+
+                    <input
+                        type="email"
+                        id="register-email"
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+
+                    <input
+                        type="password"
+                        id="register-password"
+                        placeholder="Create a password"
+                        minlength="6"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm-password">Confirm password</label>
+
+                    <input
+                        type="password"
+                        id="confirm-password"
+                        placeholder="Confirm your password"
+                        minlength="6"
+                        required
+                    >
+                </div>
+
+                <p class="form-message" id="register-message"></p>
+
+                <button type="submit" class="auth-button">
+                    Create Account
+                </button>
+
+                <p class="auth-switch">
+                    Already have an account?
+
+                    <button type="button" id="show-login">
+                        Login
+                    </button>
+                </p>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================
+         MAIN APPLICATION
+    ================================= -->
+
+    <div class="app-container hidden" id="app-container">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <div class="logo">
+                <span class="logo-icon">PB</span>
+                <h2>Plan & Budget </h2>
+            </div>
+
+            <p class="menu-heading">MENU</p>
+
+            <nav class="navigation">
+                <a href="#" class="nav-link active" data-page="dashboard">Dashboard</a>
+                <p class="menu-heading">PLANS</p>
+                <a href="#" class="nav-link" data-page="tasks">Tasks</a>
+                <a href="#" class="nav-link" data-page="activity">Activity</a>
+                <a href="#" class="nav-link" data-page="calendar">Schedules</a>
+                <a href="#" class="nav-link" data-page="reminders">Reminders</a>
+                <p class="menu-heading">GENERAL WELLBEING</p>
+                <a href="#" class="nav-link" data-page="exercise">Exercise</a>
+                <a href="#" class="nav-link" data-page="sleep">Sleep Records</a>
+                <a href="#" class="nav-link" data-page="water">Water Intake</a>
+                <a href="#" class="nav-link" data-page="meals">Meals</a>
+                <p class="menu-heading">FINANCES</p>
+                <a href="#" class="nav-link" data-page="budget">Budget</a>
+                <p class="menu-heading">ACCOUNT</p>
+                <a href="#" class="nav-link" data-page="settings">Settings</a>
+                <a href="#" class="nav-link" data-page="history">History</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <p>Made for better everyday planning.</p>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+
+            <header class="topbar">
+
+                <div>
+                    <p class="small-text">YOUR PERSONAL SPACE</p>
+                    <h1 id="dashboard-greeting">Welcome back</h1>
+                </div>
+
+                <div class="profile">
+                    <span id="profile-name">User</span>
+
+                    <button
+                        type="button"
+                        id="logout-button"
+                        class="logout-button"
+                    >
+                        Logout
+                    </button>
+                </div>
+
+            </header>
+
+
+            <!-- =========================
+                 DASHBOARD PAGE
+            ========================== -->
+
+            <section id="dashboard-page" class="content-page">
+
+                <!-- WELCOME SECTION -->
+
+                <section class="welcome-card">
+
+                    <div class="welcome-content">
+
+                        <p class="welcome-label">
+                            YOUR PERSONAL SPACE
+                        </p>
+
+                        <h2 id="welcome-heading">
+                            Welcome to your Task Planner
+                        </h2>
+
+                        <p>
+                            Make today meaningful, one task at a time.
+                        </p>
+
+                        <div class="date-display" id="today-date">
+                            Today
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- DAILY OVERVIEW -->
+
+                <section class="dashboard">
+
+                    <div class="section-heading">
+                        <h2>Daily Overview</h2>
+                        <p>Here's a little look at your day.</p>
+                    </div>
+
+                    <div class="card-grid">
+
+                        <!-- TASKS CARD -->
+
+                        <div class="dashboard-card pink-card">
+
+                            <div class="card-top">
+                                <span class="card-icon">01</span>
+                                <span class="card-label">TASKS</span>
+                            </div>
+
+                            <h3 id="total-tasks">0</h3>
+
+                            <p id="task-summary">
+                                No tasks added yet.
+                            </p>
+
+                            <div class="progress-track">
+                                <div
+                                    class="progress-fill"
+                                    id="task-progress"
+                                ></div>
+                            </div>
+
+                        </div>
+
+
+                        <!-- MEALS CARD -->
+
+                        <div class="dashboard-card purple-card">
+
+                            <div class="card-top">
+                                <span class="card-icon">02</span>
+                                <span class="card-label">MEALS</span>
+                            </div>
+
+                            <h3 id="total-meals">0</h3>
+
+                            <p>Meals planned for today</p>
+
+                        </div>
+
+
+                        <!-- ACTIVITY CARD -->
+
+                        <div class="dashboard-card blue-card">
+
+                            <div class="card-top">
+                                <span class="card-icon">03</span>
+                                <span class="card-label">ACTIVITY</span>
+                            </div>
+
+                            <h3 id="total-activities">0</h3>
+
+                            <p>Activities planned for today</p>
+
+                        </div>
+
+
+                        <!-- BUDGET CARD -->
+
+                        <div class="dashboard-card yellow-card">
+
+                            <div class="card-top">
+                                <span class="card-icon">04</span>
+                                <span class="card-label">BUDGET</span>
+                            </div>
+
+                            <h3 id="remaining-budget">₹0</h3>
+
+                            <p>Remaining budget</p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- DAILY PROGRESS -->
+
+                <section class="daily-progress-card">
+
+                    <div class="progress-heading">
+
+                        <div>
+                            <h2>Daily Progress</h2>
+                            <p>Every small step counts.</p>
+                        </div>
+
+                        <span id="progress-percentage">0%</span>
+
+                    </div>
+
+                    <div class="progress-track large-track">
+                        <div
+                            class="progress-fill"
+                            id="daily-progress"
+                        ></div>
+                    </div>
+
+                    <p id="progress-message">
+                        Start your day by adding a task.
+                    </p>
+
+                </section>
+
+            </section>
+
+
+            <!-- =========================
+                 TASK MANAGEMENT PAGE
+            ========================== -->
+
+            <section id="tasks-page" class="content-page hidden">
+
+                <div class="page-heading">
+
+                    <div>
+                        <p class="small-text">YOUR PERSONAL SPACE</p>
+                        <h1>My Tasks</h1>
+                        <p>Organize your day, one task at a time.</p>
+                    </div>
+
+                    <button
+                        id="add-task-button"
+                        class="primary-button"
+                    >
+                        + Add Task
+                    </button>
+
+                </div>
+
+
+                <!-- TASK FORM -->
+
+                <div
+                    id="task-form-container"
+                    class="task-form-card hidden"
+                >
+
+                    <h2 id="task-form-heading">Add a New Task</h2>
+
+                    <form id="task-form">
+
+                        <div class="form-group">
+
+                            <label for="task-title">Task Title</label>
+
+                            <input
+                                type="text"
+                                id="task-title"
+                                placeholder="What do you need to do?"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="task-description">
+                                Description
+                            </label>
+
+                            <textarea
+                                id="task-description"
+                                placeholder="Add some details..."
+                                rows="3"
+                            ></textarea>
+
+                        </div>
+
+
+                        <div class="form-row">
+
+                            <div class="form-group">
+
+                                <label for="task-date">Due Date</label>
+
+                                <input
+                                    type="date"
+                                    id="task-date"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="task-priority">Priority</label>
+
+                                <select id="task-priority">
+                                    <option value="Low">Low</option>
+                                    <option value="Medium" selected>
+                                        Medium
+                                    </option>
+                                    <option value="High">High</option>
+                                </select>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-actions">
+
+                            <button
+                                type="submit"
+                                class="primary-button"
+                            >
+                                Save Task
+                            </button>
+
+                            <button
+                                type="button"
+                                id="cancel-task-button"
+                                class="secondary-button"
+                            >
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- TASK FILTERS -->
+
+                <div class="task-filters">
+
+                    <button
+                        class="filter-button active"
+                        data-filter="All"
+                    >
+                        All Tasks
+                    </button>
+
+                    <button
+                        class="filter-button"
+                        data-filter="Pending"
+                    >
+                        Pending
+                    </button>
+
+                    <button
+                        class="filter-button"
+                        data-filter="Completed"
+                    >
+                        Completed
+                    </button>
+
+                </div>
+
+
+                <!-- TASK LIST -->
+
+                <div id="task-list" class="task-list">
+
+                    <p class="empty-state">
+                        No tasks yet. Add your first task!
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- FUTURE PAGES -->
+
+            <section id="meals-page" class="page content-page hidden">
+    <div class="page-header">
+        <h2>Meal Tracker</h2>
+        <p>Plan and track your daily meals.</p>
+    </div>
+
+    <div class="meal-form-container">
+        <h3>Add a Meal</h3>
+
+        <form id="meal-form">
+            <div class="form-group">
+                <label for="meal-name">Meal Name</label>
+                <input
+                    type="text"
+                    id="meal-name"
+                    placeholder="Enter meal name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="meal-type">Meal Type</label>
+                <select id="meal-type" required>
+                    <option value="">Select meal type</option>
+                    <option value="Breakfast">Breakfast</option>
+                    <option value="Lunch">Lunch</option>
+                    <option value="Dinner">Dinner</option>
+                    <option value="Snack">Snack</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="meal-date">Date</label>
+                <input type="date" id="meal-date" required>
+            </div>
+
+            <button type="submit" id="add-meal-button">Add Meal</button>
+        </form>
+    </div>
+
+    <div class="meal-list-container">
+        <h3>Your Meals</h3>
+        <div id="meal-list"></div>
+    </div>
+</section>
+
+           <section id="activity-page" class="page content-page hidden">
+    <div class="page-header">
+        <h2>Activity Tracker</h2>
+        <p>Track your daily activities and time spent.</p>
+    </div>
+
+    <div class="activity-form-container">
+        <h3>Add an Activity</h3>
+
+        <form id="activity-form">
+            <div class="form-group">
+                <label for="activity-name">Activity Name</label>
+                <input
+                    type="text"
+                    id="activity-name"
+                    placeholder="Enter activity name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="activity-duration">Duration (minutes)</label>
+                <input
+                    type="number"
+                    id="activity-duration"
+                    min="1"
+                    placeholder="Enter duration"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="activity-date">Date</label>
+                <input type="date" id="activity-date" required>
+            </div>
+
+            <button type="submit">Add Activity</button>
+        </form>
+    </div>
+
+    <div class="activity-list-container">
+        <h3>Your Activities</h3>
+        <div id="activity-list"></div>
+    </div>
+</section>
+
+<!-- =========================
+     BUDGET MANAGEMENT PAGE
+========================== -->
+
+<section id="budget-page" class="content-page hidden">
+
+    <div class="page-heading">
+        <div>
+            <p class="small-text">YOUR PERSONAL SPACE</p>
+            <h1>Budget Management</h1>
+            <p>Manage your budget and track your expenses.</p>
+        </div>
+    </div>
+
+    <div class="budget-summary">
+
+        <div class="budget-card">
+            <h3>Total Budget</h3>
+            <p id="total-budget">₹0</p>
+        </div>
+
+        <div class="budget-card">
+            <h3>Total Expenses</h3>
+            <p id="total-expenses">₹0</p>
+        </div>
+
+        <div class="budget-card">
+            <h3>Remaining Balance</h3>
+            <p id="remaining-balance">₹0</p>
+        </div>
+
+    </div>
+
+    <div class="budget-form-container">
+        <h3>Set Your Budget</h3>
+
+        <form id="budget-form">
+            <div class="form-group">
+                <label for="budget-amount">Budget Amount (₹)</label>
+                <input
+                    type="number"
+                    id="budget-amount"
+                    min="1"
+                    placeholder="Enter your total budget"
+                    required
+                >
+            </div>
+
+            <button type="submit">Save Budget</button>
+        </form>
+    </div>
+
+    <div class="expense-form-container">
+        <h3>Add an Expense</h3>
+
+        <form id="expense-form">
+
+            <div class="form-group">
+                <label for="expense-name">Expense Name</label>
+                <input
+                    type="text"
+                    id="expense-name"
+                    placeholder="Enter expense name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="expense-amount">Amount (₹)</label>
+                <input
+                    type="number"
+                    id="expense-amount"
+                    min="1"
+                    placeholder="Enter amount"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="expense-category">Category</label>
+                <select id="expense-category" required>
+                    <option value="">Select category</option>
+                    <option value="Food">Food</option>
+                    <option value="Travel">Travel</option>
+                    <option value="Education">Education</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="expense-date">Date</label>
+                <input
+                    type="date"
+                    id="expense-date"
+                    required
+                >
+            </div>
+
+            <button type="submit">Add Expense</button>
+
+        </form>
+    </div>
+
+    <div class="expense-list-container">
+        <h3>Expense History</h3>
+        <div id="expense-list"></div>
+    </div>
+
+</section>
+
+<!-- CALENDAR PAGE -->
+<section id="calendar-page" class="content-page hidden">
+
+    <div class="page-heading">
+        <div>
+            <p class="small-text">PLAN YOUR DAYS</p>
+            <h1>Calendar & Schedule</h1>
+            <p>Keep track of your tasks and important dates.</p>
+        </div>
+    </div>
+
+    <div class="calendar-container">
+
+        <div class="calendar-header">
+            <button id="prev-month">Previous</button>
+            <h2 id="calendar-month-year"></h2>
+            <button id="next-month">Next</button>
+        </div>
+
+        <div class="calendar-grid" id="calendar-grid"></div>
+
+    </div>
+
+    <div class="selected-date-container">
+        <h3 id="selected-date-heading">Select a date</h3>
+        <div id="calendar-task-list">
+            <p>Select a date to view your tasks.</p>
+        </div>
+    </div>
+
+</section>
+<!-- REMINDERS PAGE -->
+<section id="reminders-page" class="content-page hidden">
+    <div class="notification-settings">
+    <p>Get browser notifications for your tasks.</p>
+    <button id="enable-notifications">
+        Enable Notifications
+    </button>
+</div>
+
+    <div class="page-heading">
+        <div>
+            <p class="small-text">STAY ON TRACK</p>
+            <h1>Reminders & Notifications</h1>
+            <p>Keep track of upcoming and overdue tasks.</p>
+        </div>
+    </div>
+
+    <div class="reminders-container">
+
+        <div class="reminder-section">
+            <h2>Upcoming Tasks</h2>
+            <div id="upcoming-reminders">
+                <p>No upcoming tasks.</p>
+            </div>
+        </div>
+
+        <div class="reminder-section">
+            <h2>Overdue Tasks</h2>
+            <div id="overdue-reminders">
+                <p>No overdue tasks.</p>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+            <!-- EXERCISE TRACKER PAGE -->
+<section id="exercise-page" class="page content-page hidden">
+    <div class="page-heading"><div><p class="small-text">GENERAL WELLBEING</p><h1>Exercise</h1><p>Track your workouts and movement.</p></div></div>
+    <div class="exercise-form-container"><h3>Record Exercise</h3>
+        <form id="exercise-form">
+            <div class="form-group"><label for="exercise-name">Exercise</label><input type="text" id="exercise-name" placeholder="e.g. Walking, yoga" required></div>
+            <div class="form-group"><label for="exercise-duration">Duration (minutes)</label><input type="number" id="exercise-duration" min="1" required></div>
+            <div class="form-group"><label for="exercise-date">Date</label><input type="date" id="exercise-date" required></div>
+            <button type="submit">Save Exercise</button>
+        </form>
+    </div>
+    <div class="exercise-list-container"><h3>Exercise Records</h3><div id="exercise-list"></div></div>
+</section>
+
+
+<!-- SLEEP RECORDS PAGE -->
+<section id="sleep-page" class="page content-page hidden">
+    <div class="page-heading"><div><p class="small-text">GENERAL WELLBEING</p><h1>Sleep Records</h1><p>Keep track of your sleep duration.</p></div></div>
+    <div class="sleep-form-container"><h3>Add Sleep Record</h3>
+        <form id="sleep-form">
+            <div class="form-group"><label for="sleep-date">Date</label><input type="date" id="sleep-date" required></div>
+            <div class="form-group"><label for="sleep-hours">Hours slept</label><input type="number" id="sleep-hours" min="0" max="24" step="0.1" required></div>
+            <div class="form-group"><label for="sleep-notes">Notes (optional)</label><textarea id="sleep-notes" rows="2" placeholder="How was your sleep?"></textarea></div>
+            <button type="submit">Save Sleep</button>
+        </form>
+    </div>
+    <div class="sleep-list-container"><h3>Sleep History</h3><div id="sleep-list"></div></div>
+</section>
+
+
+<!-- WATER INTAKE PAGE -->
+<section id="water-page" class="page content-page hidden">
+    <div class="page-heading"><div><p class="small-text">GENERAL WELLBEING</p><h1>Water Intake</h1><p>Track your daily water intake.</p></div></div>
+    <div class="water-tracker-container"><h3>Daily Water Intake</h3>
+        <div class="form-group"><label for="water-goal">Daily goal (ml)</label><input type="number" id="water-goal" min="1" value="2000"></div>
+        <div class="form-group"><label for="water-amount">Amount (ml)</label><input type="number" id="water-amount" min="1" placeholder="Enter water amount"></div>
+        <button type="button" id="add-water-button">Add Water</button>
+        <p id="water-total">0 ml consumed today</p><p id="water-progress">Daily goal: 2000 ml</p>
+        <button type="button" id="water-reminder-button">Enable Water Reminder</button>
+    </div>
+</section>
+
+<div class="theme-toggle-container">
+    <span id="theme-label">Light Mode</span>
+
+    <button id="theme-toggle" type="button" aria-label="Toggle dark mode">
+        <span class="theme-toggle-circle">☾</span>
+    </button>
+</div>
+<!-- SETTINGS PAGE -->
+<section id="settings-page" class="page content-page hidden">
+    <div class="page-heading"><div><p class="small-text">ACCOUNT</p><h1>Settings</h1><p>Manage your preferences.</p></div></div>
+    <div class="settings-container">
+        <div class="form-group"><label for="settings-name">Display name</label><input type="text" id="settings-name" placeholder="Your name"></div>
+        <div class="form-group"><label for="settings-email">Email</label><input type="email" id="settings-email" placeholder="Your email" disabled></div>
+        <button type="button" id="save-settings-button">Save Settings</button>
+    </div>
+</section>
+
+
+<!-- HISTORY PAGE -->
+<section id="history-page" class="page content-page hidden">
+    <div class="page-heading"><div><p class="small-text">ACCOUNT</p><h1>History</h1><p>Review your saved records and activity.</p></div></div>
+    <div class="history-container"><h3>History Overview</h3><div id="history-content"><p>Your saved task, activity, wellbeing, meal, and budget records will appear here.</p></div></div>
+</section>
+
+
+<!-- FOOTER -->
+
+            <footer>
+                <p>Take it one step at a time.</p>
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="script.js"></script>
+
+</body>
+</html>
