@@ -1,306 +1,121 @@
 
-console.log("Task Planner website is ready!");
+console.log("Lifestyle Planner is ready!");
 
-/* =================================
-   1. SELECT HTML ELEMENTS
-================================= */
+// SUPABASE CONNECTION
+const SUPABASE_URL = "https://kdvucrknqylhkfledqhj.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_m24f7EPvgNapJXl62gfLig_yqRYy1_0";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let activeSupabaseUser = null;
+let remoteSyncReady = false;
+const originalLocalSetItem = localStorage.setItem.bind(localStorage);
+const originalLocalRemoveItem = localStorage.removeItem.bind(localStorage);
 
 const authContainer = document.querySelector("#auth-container");
 const appContainer = document.querySelector("#app-container");
-
 const loginForm = document.querySelector("#login-form");
 const registerForm = document.querySelector("#register-form");
-
 const showRegisterButton = document.querySelector("#show-register");
 const showLoginButton = document.querySelector("#show-login");
-
 const loginMessage = document.querySelector("#login-message");
 const registerMessage = document.querySelector("#register-message");
-
 const logoutButton = document.querySelector("#logout-button");
-
 const profileName = document.querySelector("#profile-name");
 const dashboardGreeting = document.querySelector("#dashboard-greeting");
 
 
-/* =================================
-   2. SWITCH BETWEEN FORMS
-================================= */
+// Keep the existing localStorage-based features working, while syncing records to Supabase.
+localStorage.setItem = function(key, value) {
+    originalLocalSetItem(key, value);
+    if (remoteSyncReady && activeSupabaseUser && key.startsWith("taskplanner-") && !["taskplanner-session", "taskplanner-users"].includes(key)) {
+        syncRecordToSupabase(key, value);
+    }
+};
+localStorage.removeItem = function(key) {
+    originalLocalRemoveItem(key);
+    if (remoteSyncReady && activeSupabaseUser && key.startsWith("taskplanner-") && !["taskplanner-session", "taskplanner-users"].includes(key)) {
+        deleteRecordFromSupabase(key);
+    }
+};
 
-showRegisterButton.addEventListener("click", function () {
-
-    loginForm.classList.add("hidden");
-    registerForm.classList.remove("hidden");
-
-    loginMessage.textContent = "";
-    registerMessage.textContent = "";
-
-});
-
-
-showLoginButton.addEventListener("click", function () {
-
-    registerForm.classList.add("hidden");
-    loginForm.classList.remove("hidden");
-
-    loginMessage.textContent = "";
-    registerMessage.textContent = "";
-
-});
-
-
-/* =================================
-   3. GET REGISTERED USERS
-================================= */
-
-function getUsers() {
-
-    return JSON.parse(localStorage.getItem("taskplanner-users")) || [];
-
+async function syncRecordToSupabase(category, rawValue) {
+    try {
+        const parsed = JSON.parse(rawValue);
+        // The table has no unique category constraint; replace this user's category record.
+        await supabaseClient.from("planner_data").delete().eq("user_id", activeSupabaseUser.id).eq("category", category);
+        const { error } = await supabaseClient.from("planner_data").insert({ user_id: activeSupabaseUser.id, category, data: parsed });
+        if (error) console.error("Supabase save failed:", error.message);
+    } catch (error) { console.error("Supabase sync error:", error); }
+}
+async function deleteRecordFromSupabase(category) {
+    const { error } = await supabaseClient.from("planner_data").delete().eq("user_id", activeSupabaseUser.id).eq("category", category);
+    if (error) console.error("Supabase delete failed:", error.message);
+}
+async function loadUserRecordsFromSupabase(userId) {
+    const { data, error } = await supabaseClient.from("planner_data").select("category,data").eq("user_id", userId);
+    if (error) { console.error("Supabase load failed:", error.message); return; }
+    if (data && data.length) {
+        data.forEach(record => originalLocalSetItem(record.category, JSON.stringify(record.data)));
+    } else {
+        // First login: migrate existing browser records into the signed-in user's database.
+        const keys = Object.keys(localStorage).filter(key => key.startsWith("taskplanner-") && !["taskplanner-session", "taskplanner-users"].includes(key));
+        for (const key of keys) await syncRecordToSupabase(key, localStorage.getItem(key));
+    }
+    remoteSyncReady = true;
 }
 
+showRegisterButton.addEventListener("click", function() {
+    loginForm.classList.add("hidden"); registerForm.classList.remove("hidden");
+    loginMessage.textContent = ""; registerMessage.textContent = "";
+});
+showLoginButton.addEventListener("click", function() {
+    registerForm.classList.add("hidden"); loginForm.classList.remove("hidden");
+    loginMessage.textContent = ""; registerMessage.textContent = "";
+});
 
-/* =================================
-   4. REGISTER NEW USER
-================================= */
-
-registerForm.addEventListener("submit", function (event) {
-
+registerForm.addEventListener("submit", async function(event) {
     event.preventDefault();
-
-    // Get values from the form
-
+    registerMessage.textContent = "Creating account...";
     const name = document.querySelector("#register-name").value.trim();
-
     const email = document.querySelector("#register-email").value.trim().toLowerCase();
-
     const password = document.querySelector("#register-password").value;
-
     const confirmPassword = document.querySelector("#confirm-password").value;
-
-
-    // Check whether passwords match
-
-    if (password !== confirmPassword) {
-
-        registerMessage.textContent = "Passwords do not match.";
-
-        return;
-
-    }
-
-
-    // Get existing users
-
-    const users = getUsers();
-
-
-    // Check whether email already exists
-
-    const existingUser = users.find(function (user) {
-
-        return user.email === email;
-
-    });
-
-
-    if (existingUser) {
-
-        registerMessage.textContent = "An account with this email already exists.";
-
-        return;
-
-    }
-
-
-    // Create new user
-
-    const newUser = {
-
-        name: name,
-        email: email,
-        password: password
-
-    };
-
-
-    // Save user
-
-    users.push(newUser);
-
-    localStorage.setItem("taskplanner-users", JSON.stringify(users));
-
-
-    // Show success message
-
-    alert("Account created successfully! Please login.");
-
-
-    // Reset form
-
+    if (password !== confirmPassword) { registerMessage.textContent = "Passwords do not match."; return; }
+    const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { full_name: name } } });
+    if (error) { registerMessage.textContent = error.message; return; }
     registerForm.reset();
-
-
-    // Switch to login form
-
-    registerForm.classList.add("hidden");
-    loginForm.classList.remove("hidden");
-
+    registerMessage.textContent = data.session ? "Account created! You can now log in." : "Account created. Check your email to verify it, then log in.";
+    registerForm.classList.add("hidden"); loginForm.classList.remove("hidden");
 });
-
-
-/* =================================
-   5. LOGIN EXISTING USER
-================================= */
-
-loginForm.addEventListener("submit", function (event) {
-
+loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
-
-
-    // Get login details
-
+    loginMessage.textContent = "Logging in...";
     const email = document.querySelector("#login-email").value.trim().toLowerCase();
-
     const password = document.querySelector("#login-password").value;
-
-
-    // Get registered users
-
-    const users = getUsers();
-
-
-    // Find matching account
-
-    const currentUser = users.find(function (user) {
-
-        return user.email === email && user.password === password;
-
-    });
-
-
-    // Check login details
-
-    if (!currentUser) {
-
-        loginMessage.textContent = "Incorrect email or password.";
-
-        return;
-
-    }
-
-
-    // Save current login session
-
-    localStorage.setItem("taskplanner-session", currentUser.email);
-
-
-    // Open dashboard
-
-    openDashboard(currentUser);
-
-
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) { loginMessage.textContent = error.message; return; }
+    await openDashboard(data.user);
 });
-
-
-/* =================================
-   6. OPEN DASHBOARD
-================================= */
-
-function openDashboard(user) {
-
-    // Hide authentication page
-
-    authContainer.classList.add("hidden");
-
-
-    // Show dashboard
-
-    appContainer.classList.remove("hidden");
-
-
-    // Display user's name
-
-    profileName.textContent = user.name;
-
-
-    dashboardGreeting.textContent = "Welcome back, " + user.name;
+async function openDashboard(user) {
+    activeSupabaseUser = user;
+    remoteSyncReady = false;
+    await loadUserRecordsFromSupabase(user.id);
+    const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0] || "User";
+    authContainer.classList.add("hidden"); appContainer.classList.remove("hidden");
+    profileName.textContent = name;
+    dashboardGreeting.textContent = "Welcome back, " + name;
     updateDashboard();
-
-
 }
-
-
-/* =================================
-   7. LOGOUT
-================================= */
-
-logoutButton.addEventListener("click", function () {
-
-    // Remove login session
-
-    localStorage.removeItem("taskplanner-session");
-
-
-    // Hide dashboard
-
-    appContainer.classList.add("hidden");
-
-
-    // Show login page
-
-    authContainer.classList.remove("hidden");
-
-
-    // Reset login form
-
-    loginForm.reset();
-
-    loginMessage.textContent = "";
-
+logoutButton.addEventListener("click", async function() {
+    remoteSyncReady = false; activeSupabaseUser = null;
+    await supabaseClient.auth.signOut();
+    appContainer.classList.add("hidden"); authContainer.classList.remove("hidden");
+    loginForm.reset(); loginMessage.textContent = "";
 });
-
-
-/* =================================
-   8. REMEMBER LOGIN SESSION
-================================= */
-
-function checkLoginSession() {
-
-    const sessionEmail = localStorage.getItem("taskplanner-session");
-
-
-    if (!sessionEmail) {
-
-        return;
-
-    }
-
-
-    const users = getUsers();
-
-
-    const currentUser = users.find(function (user) {
-
-        return user.email === sessionEmail;
-
-    });
-
-
-    if (currentUser) {
-
-        openDashboard(currentUser);
-
-    }
-
+async function initializeSupabaseAuth() {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) console.error("Session check failed:", error.message);
+    if (data.session?.user) await openDashboard(data.session.user);
 }
-
-
-/* =================================
-   9. START WEBSITE
-================================= */
-
-console.log("Task Planner authentication is ready!");
 
 /* =================================
    10. DASHBOARD DATE
@@ -1095,9 +910,8 @@ navigationLinks.forEach(function(link) {
     });
 
 });
-checkLoginSession();
+// Supabase session is initialized at the bottom after all page functions load.
 
-console.log("Task Planner is ready!");
 // =================================
 // MEAL TRACKER
 // =================================
@@ -2152,3 +1966,6 @@ if (themeToggle) {
     });
 }
 
+
+// Initialize Supabase login/session after all app code is loaded.
+initializeSupabaseAuth();
